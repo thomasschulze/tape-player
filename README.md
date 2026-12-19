@@ -45,7 +45,7 @@ Or search for `Tape Player` in Kiosk Satellite under **Settings > Plugin Manager
 2. Choose **Add plugin**, paste `https://github.com/thomasschulze/tape-player` and choose **Preview**.
 3. Review the plugin, choose **Trust and install** and turn it on.
 
-Then edit a native dashboard, choose **Add card** and pick **Tape** under **Controls**.
+Then edit a native dashboard, choose **Add card** and pick **Tape Player** under **Controls**.
 
 ### As a ZIP (for testing)
 
