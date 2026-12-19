@@ -37,7 +37,7 @@ To picture one state of the card, set the preview's controls in its address: the
 - **Three loops per reel:** a loop's `period` is fixed, so each reel sums one loop per third of the track to change speed. A stopped loop keeps its value, so the angle does not jump.
 - **The `tape` channel** eases the progress. It sets the pack radii, with the tape area on both reels constant, and adds three turns to the reel angle, which spins the reels back on a new track.
 - **The wobble:** each reel is drawn one unit beside the point it turns around, and `4 * sin(…)` makes its turning uneven. Its pack is in the same group, so both wobble together.
-- **The label text** is measured by estimated letter widths in `let`, because vector text can neither measure nor shorten itself.
+- **The label text** is measured by estimated letter widths in `let`, because vector text can neither measure nor shorten itself. `places` counts 83 letters, as that many of the narrowest no longer fit at the smallest size.
 
 ## Changes that touch several files
 

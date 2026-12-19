@@ -152,6 +152,39 @@ describe('the label', () => {
     assert.ok(capitals.text.length * capitals.size * 0.7 <= 373)
   })
 
+  /** About how wide [text] is at [size], for texts of only these letters. */
+  const width = (text, size) => {
+    const widths = { W: 0.92, 夜: 1, i: 0.34, '…': 0.7 }
+    return [...text].reduce((total, letter) => total + widths[letter], 0) * size
+  }
+  /** The texts start 38 from the left, and the label cuts them off at 407. */
+  const ROOM = 369
+
+  test('a cut goes by the letters that stay, not by those that are left out', () => {
+    const { frame } = tape()
+    for (const text of ['W'.repeat(20) + 'i'.repeat(40), '夜'.repeat(15) + 'i'.repeat(50), 'i'.repeat(20) + 'W'.repeat(40)]) {
+      for (const { text: shown, size } of written(frame({ title: text, artist: text }))) {
+        assert.match(shown, /…$/)
+        assert.ok(text.startsWith(shown.slice(0, -1)))
+        const wide = width(shown, size)
+        assert.ok(wide <= ROOM && wide > ROOM - 25, `${shown} is ${wide} wide`)
+      }
+    }
+  })
+
+  test('many narrow letters are sized by all of them, and cut only where they do not fit', () => {
+    const { frame } = tape()
+    for (let length = 55; length <= 100; length++) {
+      const text = 'i'.repeat(length)
+      written(frame({ title: text, artist: text })).forEach(({ text: shown, size }, line) => {
+        assert.ok(width(shown, size) <= ROOM, `${length} letters are ${width(shown, size)} wide`)
+        // 16 and 13 are the smallest sizes of title and artist.
+        if (width(text, [16, 13][line]) <= 360) assert.equal(shown, text)
+        else if (shown !== text) assert.match(shown, /^i+…$/)
+      })
+    }
+  })
+
   test('a cut never splits an emoji', () => {
     const { frame } = tape()
     for (let before = 0; before < 60; before++) {
