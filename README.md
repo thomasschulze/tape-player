@@ -3,7 +3,7 @@
 A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that brings a music player card for its
 native dashboards: a cassette that plays along with your music.
 
-![A cassette with title and artist on its label, two turning reels and four buttons](docs/tape.gif)
+![A cassette with title and artist on its label, two turning reels and four buttons](docs/tape-player.gif)
 
 ## What the card does
 
@@ -45,7 +45,7 @@ Or search for `Tape Player` in Kiosk Satellite under **Settings > Plugin Manager
 2. Choose **Add plugin**, paste `https://github.com/thomasschulze/tape-player` and choose **Preview**.
 3. Review the plugin, choose **Trust and install** and turn it on.
 
-Then edit a native dashboard, choose **Add card** and pick **Tape** under **Controls**.
+Then edit a native dashboard, choose **Add card** and pick **Tape Player** under **Controls**.
 
 ### As a ZIP (for testing)
 
@@ -72,12 +72,12 @@ To see the card without a kiosk, run `python3 -m http.server` in this folder and
 
 | File | Job |
 | --- | --- |
-| `assets/cards/tape.json` | The card: its look and everything it does |
+| `assets/cards/tape-player.json` | The card: its look and everything it does |
 | `tools/card.mjs` | Works out what Kiosk Satellite draws for the card |
 | `tools/preview.html` | Paints that in a browser |
-| `tools/card.test.mjs`, `tools/tape.test.mjs` | Tests of the two |
+| `tools/card.test.mjs`, `tools/tape-player.test.mjs` | Tests of the two |
 
-[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape.gif` are pictures of the
+[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape-player.gif` are pictures of the
 preview.
 
 ## License

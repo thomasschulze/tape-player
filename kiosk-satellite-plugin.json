@@ -17,12 +17,12 @@
   "dashboard": {
     "cards": [
       {
-        "key": "tape",
-        "name": "Tape",
+        "key": "tape-player",
+        "name": "Tape Player",
         "description": "What the kiosk plays, as a cassette with turning reels and buttons.",
         "icon": "mdi:cassette",
         "group": "controls",
-        "template": "cards/tape.json",
+        "template": "cards/tape-player.json",
         "size": {
           "columns": 12,
           "rows": 5

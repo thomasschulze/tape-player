@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Tape card preview</title>
+<title>Tape Player card preview</title>
 <!--
   Shows the card without a kiosk: paints what card.mjs works out. Serve the project folder and open this page:
     python -m http.server   ->   http://localhost:8000/tools/preview.html
@@ -39,7 +39,7 @@
 <script type="module">
   import { createCard } from './card.mjs'
 
-  const card = createCard(await (await fetch('../assets/cards/tape.json')).json())
+  const card = createCard(await (await fetch('../assets/cards/tape-player.json')).json())
   const [boxWidth, boxHeight] = [440, 280]
   const canvas = document.querySelector('canvas')
   const context = canvas.getContext('2d')

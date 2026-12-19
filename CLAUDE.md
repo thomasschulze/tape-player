@@ -12,7 +12,7 @@ On Windows, `python3` is `python`.
 
 ```sh
 node --test
-node --test --test-name-pattern="turn counterclockwise" tools/tape.test.mjs   # one test
+node --test --test-name-pattern="turn counterclockwise" tools/tape-player.test.mjs   # one test
 python3 tools/build.py     # package into dist/
 python3 -m http.server     # preview: http://localhost:8000/tools/preview.html
 ```
@@ -21,9 +21,9 @@ To picture one state of the card, set the preview's controls in its address: the
 
 ## Architecture
 
-- `assets/cards/tape.json` is the single source of the card's look **and** behavior, so card logic goes there. `let` names each rule once, `channels` are the values that move (read as `anim.*`), `ops` is the drawing.
+- `assets/cards/tape-player.json` is the single source of the card's look **and** behavior, so card logic goes there. `let` names each rule once, `channels` are the values that move (read as `anim.*`), `ops` is the drawing.
 - `tools/card.mjs` imitates the part of Kiosk Satellite's renderer that the card uses. The preview and the tests are its two callers; the preview only paints and simulates a player.
-- `tools/card.test.mjs` tests that renderer, `tools/tape.test.mjs` the card itself.
+- `tools/card.test.mjs` tests that renderer, `tools/tape-player.test.mjs` the card itself.
 
 ### `card.mjs` is faithful and strict
 
@@ -42,7 +42,7 @@ To picture one state of the card, set the preview's controls in its address: the
 ## Changes that touch several files
 
 - **A card setting:** the manifest, the template (`config.*`), the control and the `config` object in `tools/preview.html`, and the Settings table in the README.
-- **The look:** `assets/icon.png` and `docs/tape.gif` are pictures of the preview, remade by hand.
+- **The look:** `assets/icon.png` and `docs/tape-player.gif` are pictures of the preview, remade by hand.
   - The GIF is 880 × 560 and has 60 frames of 40 ms: `?bare&page=none&height=560&position=162&at=0`, then `at=40` up to `at=2360`. Half way through the track both reels turn once in 2400 ms, so it loops without a jump.
   - The icon is 256 × 256 and transparent, with the title "Tape Player" and no artist.
 - **A newer Kiosk Satellite feature:** `minAppVersion` in the manifest and the version in the README.

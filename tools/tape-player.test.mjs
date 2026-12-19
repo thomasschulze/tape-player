@@ -1,4 +1,4 @@
-/** What the Tape card does, seen through the operations and taps of its template. */
+/** What the Tape Player card does, seen through the operations and taps of its template. */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
