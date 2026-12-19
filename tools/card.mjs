@@ -189,6 +189,8 @@ function drawOne(op, scope) {
 
   if (op.type === 'text') {
     out.text = toText(value('text'))
+    // Flutter draws nothing of a text with half an emoji in it.
+    if (!out.text.isWellFormed()) throw new Error(`"${out.text}" has half a letter in it`)
     out.weight = WEIGHTS[choice('weight', Object.keys(WEIGHTS), 'regular')]
     out.align = choice('align', ['start', 'center', 'end'], 'start')
     out.baseline = choice('baseline', ['top', 'middle', 'bottom'], 'top')
@@ -258,7 +260,7 @@ function parse(raw) {
   return parsed.get(raw)
 }
 
-const TOKEN = /\s*(?:((?:\d*\.)?\d+(?:e[-+]?\d+)?)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|([a-z_]\w*)|(==|!=|<=|>=|&&|\|\||\?\?|[-+*/%<>!?:.,()[\]]))/iy
+const TOKEN = /\s*(?:((?:\d*\.)?\d+(?:e[-+]?\d+)?)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|([a-z_]\w*)|(==|!=|<=|>=|=>|&&|\|\||\?\?|[-+*/%<>!?:.,()[\]]))/iy
 
 /** The operators that take two sides, from the loosest to the tightest. */
 const LEVELS = [['??'], ['||'], ['&&'], ['==', '!='], ['<', '<=', '>', '>='], ['+', '-'], ['*', '/', '%']]
@@ -353,11 +355,20 @@ class Parser {
     }
   }
 
+  /** A call's argument: a value, or `name => value` for the list functions. */
+  argument() {
+    const [{ kind, text }, arrow] = this.tokens
+    if (kind !== 'name' || arrow.text !== '=>') return this.ternary()
+    this.tokens.splice(0, 2)
+    const body = this.ternary()
+    return (scope) => (item) => body({ ...scope, [text]: item })
+  }
+
   /** Values with commas between them, up to [end]. */
-  list(end) {
+  list(end, read = () => this.ternary()) {
     const values = []
     if (this.take(end)) return values
-    do values.push(this.ternary())
+    do values.push(read())
     while (this.take(','))
     this.expect(end)
     return values
@@ -379,7 +390,7 @@ class Parser {
     if (kind !== 'name') throw new Error(`Unexpected "${text}"`)
     if (Object.hasOwn(CONSTANTS, text)) return () => CONSTANTS[text]
     if (this.take('(')) {
-      const args = this.list(')')
+      const args = this.list(')', () => this.argument())
       if (!Object.hasOwn(FUNCTIONS, text)) throw new Error(`unknown function "${text}"`)
       return (scope) => FUNCTIONS[text](...args.map((arg) => arg(scope)))
     }
@@ -462,6 +473,9 @@ const math = (f) => (...args) => {
   return numbers.includes(null) ? null : f(...numbers)
 }
 
+/** [f] of a list and what its function gives for an item, or the item itself without one. What is no list is empty. */
+const over = (f) => (list, of = (item) => item) => f(Array.isArray(list) ? list : [], of)
+
 /** The functions the card uses. Kiosk Satellite has more: add one here, as `template_expr.dart` has it, to use it. */
 const FUNCTIONS = {
   round: math((x, digits = 0) => {
@@ -472,10 +486,17 @@ const FUNCTIONS = {
   min: (...args) => extreme(Math.min, args),
   max: (...args) => extreme(Math.max, args),
   clamp: math((x, low, high) => (low > high ? null : Math.min(Math.max(x, low), high))),
+  floor: math(Math.floor),
   sqrt: math((x) => (x < 0 ? null : Math.sqrt(x))),
   len: (v) => (Array.isArray(v) ? v.length : toText(v).length),
   contains: (v, x) => (Array.isArray(v) ? v.some((item) => equal(item, x)) : toText(v).includes(toText(x))),
   slice: (v, start, end) => (Array.isArray(v) ? v : toText(v)).slice(toNumber(start) ?? 0, toNumber(end) ?? undefined),
+  lower: (v) => toText(v).toLowerCase(),
+  upper: (v) => toText(v).toUpperCase(),
+  map: over((list, of) => list.map((item) => of(item))),
+  filter: over((list, of) => list.filter((item) => truthy(of(item)))),
+  count: over((list, of) => list.filter((item) => truthy(of(item))).length),
+  sum: over((list, of) => list.reduce((total, item) => total + (toNumber(of(item)) ?? 0), 0)),
   alpha: (color, opacity) => {
     const { r, g, b } = toColor(color)
     return new Color(r, g, b, Math.min(Math.max(toNumber(opacity) ?? 1, 0), 1))

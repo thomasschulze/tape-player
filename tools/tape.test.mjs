@@ -137,6 +137,31 @@ describe('the label', () => {
     assert.match(written(frame({ artist: 'y'.repeat(200) }))[1].text, /^y+…$/)
   })
 
+  test('wide letters get the room they need', () => {
+    const { frame } = tape()
+    const title = (text) => written(frame({ title: text }))[0]
+    // Japanese letters are as wide as they are high.
+    const japanese = title('夜'.repeat(28))
+    assert.match(japanese.text, /^夜+…$/)
+    assert.ok(japanese.text.length * japanese.size <= 373)
+    assert.ok(japanese.text.length * japanese.size > 300, 'uses the room there is')
+    assert.equal(title('夜'.repeat(15)).text, '夜'.repeat(15))
+    // Capitals of a bold sans-serif are about 0.7 wide.
+    const capitals = title('ABCDEFGHNOPQRSTUVXYZ'.repeat(3))
+    assert.match(capitals.text, /…$/)
+    assert.ok(capitals.text.length * capitals.size * 0.7 <= 373)
+  })
+
+  test('a cut never splits an emoji', () => {
+    const { frame } = tape()
+    for (let before = 0; before < 60; before++) {
+      const text = 'x'.repeat(before) + '🎵'.repeat(40)
+      for (const { text: shown } of written(frame({ title: text, artist: text }))) {
+        assert.ok(shown.isWellFormed(), `${before} letters before the emoji`)
+      }
+    }
+  })
+
   test('wears the label color on the band, the arrow and the C', () => {
     const { frame } = tape()
     const colored = (config) =>

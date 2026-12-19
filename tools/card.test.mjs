@@ -42,7 +42,14 @@ describe('expressions', () => {
   /** What [expression] gives as text, with [config] to read from. */
   const text = (expression, config = {}) =>
     draw([{ type: 'text', x: 0, y: 0, text: expression }], { config })[0].text
-  const config = { brightness: 204, step: 0.5, label: 'Lights', state: 'on', items: ['Home', 'Away'] }
+  const config = {
+    brightness: 204, step: 0.5, label: 'Lights', state: 'on', items: ['Home', 'Away'],
+    doors: [
+      { label: 'Front', contact: 'on', lock: 'unlocked', watts: 2 },
+      { label: 'Garage', contact: 'off', lock: 'unlocked', watts: 3.5 },
+      { label: 'Porch', contact: 'off', lock: 'locked' },
+    ],
+  }
 
   // The cases and their results are those of Kiosk Satellite's template_expr_test.dart.
   for (const [expression, result] of [
@@ -79,6 +86,15 @@ describe('expressions', () => {
     ['=-1 % 4', '3'],
     ['=sqrt(16) + min(2, 3)', '6'],
     ['=max(3, config.missing)', '3'],
+    ["=upper('ab') + lower('CD')", 'ABcd'],
+    ["=count(config.doors, d => d.contact == 'on')", '1'],
+    ["=len(filter(config.doors, d => d.lock == 'unlocked'))", '2'],
+    ["=map(filter(config.doors, d => d.lock == 'unlocked'), d => d.label)[1]", 'Garage'],
+    ['=sum(config.doors, d => d.watts)', '5.5'],
+    ['=count(config.doors, a => count(config.doors, b => b.label != a.label && b.lock == a.lock))', '2'],
+    ['=count([1, 0, 2, null])', '2'],
+    ['=sum([1, 2, "3"])', '6'],
+    ['=count(config.missing, d => d.x)', '0'],
   ]) {
     test(`${expression} is "${result}"`, () => assert.equal(text(expression, config), result))
   }
@@ -99,6 +115,9 @@ describe('expressions', () => {
       ['=config.x ?? {}', /Unexpected "\{"/],
       ['=unknown(1)', /unknown function "unknown"/],
       ['=confg.label', /unknown name "confg"/],
+      ['=d => d.x', /Unexpected "=>"/],
+      ['=count([1], 1 => 2)', /Expected "\)"/],
+      ["=slice('🎵', 0, 1)", /half a letter/],
     ]) {
       assert.throws(() => text(expression), error)
     }
