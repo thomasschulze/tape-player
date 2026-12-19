@@ -3,7 +3,7 @@
  *
  * `createCard(template).frame({player, config, time})` gives the finished drawing operations. It follows Kiosk
  * Satellite's `vector_view.dart` and `template_expr.dart`, for the part of them this card uses. Where Kiosk Satellite
- * would silently draw nothing, this is an error. See docs/adr/0001.
+ * would silently draw nothing, this is an error.
  */
 export function createCard(template) {
   checkKeys(template, BLOCK_KEYS, 'the vector block')

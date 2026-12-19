@@ -73,7 +73,7 @@ To see the card without a kiosk, run `python3 -m http.server` in this folder and
 | File | Job |
 | --- | --- |
 | `assets/cards/tape.json` | The card: its look and everything it does |
-| `tools/card.mjs` | Works out what Kiosk Satellite draws for the card ([why](docs/adr/0001-rebuild-the-kiosk-renderer-in-javascript.md)) |
+| `tools/card.mjs` | Works out what Kiosk Satellite draws for the card |
 | `tools/preview.html` | Paints that in a browser |
 | `tools/card.test.mjs`, `tools/tape.test.mjs` | Tests of the two |
 
