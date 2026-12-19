@@ -3,7 +3,7 @@
 A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that brings a music player card for its
 native dashboards: a cassette that plays along with your music.
 
-![A cassette with title and artist on its label, two reels and four buttons](docs/tape.png)
+![A cassette with title and artist on its label, two turning reels and four buttons](docs/tape.gif)
 
 ## What the card does
 
@@ -77,7 +77,7 @@ To see the card without a kiosk, run `python3 -m http.server` in this folder and
 | `tools/preview.html` | Paints that in a browser |
 | `tools/card.test.mjs`, `tools/tape.test.mjs` | Tests of the two |
 
-[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape.png` are pictures of the
+[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape.gif` are pictures of the
 preview.
 
 ## License
