@@ -160,6 +160,16 @@ describe('structure', () => {
     })
   })
 
+  test('a gradient of more than two colors needs its stops', () => {
+    const circle = (more) => {
+      const gradient = { type: 'linear', colors: ['red', 'white', 'black'], x1: 0, y1: 0, x2: 0, y2: 9, ...more }
+      return [{ type: 'circle', cx: 0, cy: 0, r: 1, fill: { gradient } }]
+    }
+    assert.throws(() => draw(circle({})), /exactly two colors/)
+    assert.throws(() => draw(circle({ stops: [0, 1] })), /a stop for each color/)
+    assert.deepEqual(draw(circle({ stops: [0, 0.5, 1] }))[0].fill.gradient.stops, [0, 0.5, 1])
+  })
+
   test('an expression where Kiosk Satellite takes only plain values is an error', () => {
     const ops = []
     assert.throws(() => draw([{ type: 'group', translate: ['=1', 2], ops }]), /plain numbers/)
