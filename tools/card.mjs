@@ -266,6 +266,7 @@ const LEVELS = [['??'], ['||'], ['&&'], ['==', '!='], ['<', '<=', '>', '>='], ['
 /** Turns an expression into a function of the scope. */
 class Parser {
   constructor(source) {
+    if (source.length > 2000) throw new Error('Expression is too long')
     this.tokens = []
     let at = 0
     while (source.slice(at).trim() !== '') {
