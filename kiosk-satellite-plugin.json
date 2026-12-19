@@ -17,7 +17,7 @@
   "dashboard": {
     "cards": [
       {
-        "key": "tape",
+        "key": "tape-player",
         "name": "Tape Player",
         "description": "What the kiosk plays, as a cassette with turning reels and buttons.",
         "icon": "mdi:cassette",
