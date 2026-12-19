@@ -174,7 +174,11 @@ describe('the label', () => {
 describe('the reels', () => {
   const SUPPLY = 127
   const TAKE_UP = 313
-  const angle = (ops, reel) => ops.find((op) => op.type === 'group' && op.origin[0] === reel && op.origin[1] === 126).rotate
+  /** A reel with its pack: the group that turns. */
+  const turning = (ops, reel) => ops.find((op) => op.type === 'group' && op.origin[0] === reel && op.origin[1] === 126)
+  const angle = (ops, reel) => turning(ops, reel).rotate
+  /** The rings of a reel and its pack, from the inside out. */
+  const rings = (ops, reel) => turning(ops, reel).ops.filter((op) => op.type === 'circle').sort((a, b) => a.r - b.r)
   /** How far both reels turn in [ms] from [start], in degrees; below 0 is counterclockwise. */
   const turned = (frame, position, start, ms) => {
     const at = (time) => frame({ position }, { time })
@@ -187,18 +191,34 @@ describe('the reels', () => {
     for (const degrees of turned(frame, 100, 0, 500)) assert.ok(degrees < -30 && degrees > -180)
   })
 
-  test('wobble: they turn off their middle and unevenly, but stay behind the rim', () => {
+  test('wobble a little: they turn off their middle and unevenly, and stay behind the rim', () => {
     const { frame } = tape()
     const frames = Array.from({ length: 49 }, (_, i) => frame({ position: 100 }, { time: i * 50 }))
     for (const reel of [SUPPLY, TAKE_UP]) {
-      const { ops } = frames[0].find((op) => op.type === 'group' && op.origin[0] === reel)
-      const ring = ops.find((op) => op.type === 'circle')
+      const [inner, ring, around] = rings(frames[0], reel)
       const off = Math.abs(ring.cx - reel)
-      assert.ok(off >= 1.5, `${off} off the middle`)
-      // The rim around the opening is drawn over the reel, 29 from its middle and 1.6 wide.
-      assert.ok(off + ring.r + ring.width / 2 <= 29.8)
+      assert.ok(off >= 0.5 && off <= 1.2, `${off} off the middle`)
+      // The rim around the opening is drawn over the reel, 29 from its middle and 1.6 wide. It covers the edge of the
+      // reel and the edge of what is around it.
+      assert.ok(inner.r < ring.r && off + ring.r + ring.width / 2 <= 29.8)
+      assert.ok(around.r - around.width / 2 - off >= 28.2)
       const steps = frames.slice(1).map((ops, i) => (((angle(frames[i], reel) - angle(ops, reel)) % 360) + 360) % 360)
-      assert.ok(Math.max(...steps) > 1.2 * Math.min(...steps))
+      const unevenness = Math.max(...steps) / Math.min(...steps)
+      assert.ok(unevenness > 1.05 && unevenness < 1.2, `${unevenness} times as fast`)
+    }
+  })
+
+  test('wobble together with their packs', () => {
+    const { frame } = tape()
+    for (const position of [0, 100, 200]) {
+      const ops = frame({ position })
+      for (const reel of [SUPPLY, TAKE_UP]) {
+        assert.equal(new Set(rings(ops, reel).map((ring) => ring.cx)).size, 1)
+        // The label reaches from 26 to 415 and hides the sides of the pack, however the reel is turned.
+        const [{ cx }] = rings(ops, reel)
+        const reach = pack(ops, reel) + Math.abs(cx - reel)
+        assert.ok(reel - reach >= 26 && reel + reach <= 415)
+      }
     }
   })
 
@@ -265,11 +285,7 @@ describe('the reels', () => {
   })
 
   /** The radius of the tape on a reel: the widest ring around it. */
-  const pack = (ops, reel) => {
-    const rings = ops.filter((op) => op.type === 'circle' && op.cx === reel && op.stroke)
-    assert.ok(rings.length > 0)
-    return Math.max(...rings.map((op) => op.r + op.width / 2))
-  }
+  const pack = (ops, reel) => Math.max(...rings(ops, reel).map((op) => op.r + op.width / 2))
   const packs = (player, time = 0, frame = tape().frame) => {
     const ops = frame(player, { time })
     return [pack(ops, SUPPLY), pack(ops, TAKE_UP)]
