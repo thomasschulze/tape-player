@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tape card preview</title>
+<!--
+  Shows the card without a kiosk: paints what card.mjs works out. Serve the project folder and open this page:
+    python -m http.server   ->   http://localhost:8000/tools/preview.html
+  Every control can be set in the address by its name, such as ?playing=&title=Hello&position=90. Besides them, `at`
+  shows one moment, so many milliseconds after the start, and `bare` the card alone, for pictures.
+-->
+<style>
+  body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: var(--page); color: #888; }
+  main { display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; }
+  canvas { display: block; }
+  form { display: grid; grid-template-columns: auto 220px; gap: 8px 12px; align-content: start; }
+  input:not([type=checkbox]) { box-sizing: border-box; width: 100%; }
+  output { grid-column: 1 / -1; font-family: monospace; }
+  .bare { padding: 0; }
+  .bare form { display: none; }
+</style>
+<main>
+  <canvas></canvas>
+  <form>
+    <label for="active">Track loaded</label><input id="active" type="checkbox" checked>
+    <label for="playing">Playing</label><input id="playing" type="checkbox" checked>
+    <label for="title">Title</label><input id="title" value="Take Five">
+    <label for="artist">Artist</label><input id="artist" value="The Dave Brubeck Quartet">
+    <label for="position">Position in seconds</label><input id="position" type="range" max="324" step="1" value="100">
+    <label for="duration">Length (0: unknown)</label><input id="duration" type="number" min="0" value="324">
+    <label for="commands">Commands (empty: all)</label><input id="commands" value="">
+    <label for="library">Library available</label><input id="library" type="checkbox" checked>
+    <label for="show_library">Music Library button</label><input id="show_library" type="checkbox" checked>
+    <label for="label_color">Label color</label><input id="label_color" type="color" value="#f65d00">
+    <label for="page">Background</label><input id="page" type="color" value="#f2f2f2">
+    <label for="height">Height in pixels</label><input id="height" type="number" value="312">
+    <output>Tap the card to see its actions.</output>
+  </form>
+</main>
+<script type="module">
+  import { createCard } from './card.mjs'
+
+  const card = createCard(await (await fetch('../assets/cards/tape.json')).json())
+  const [boxWidth, boxHeight] = [440, 280]
+  const canvas = document.querySelector('canvas')
+  const context = canvas.getContext('2d')
+  const controls = document.querySelector('form').elements
+
+  const address = new URLSearchParams(location.search)
+  for (const [name, value] of address) {
+    const control = controls[name]
+    if (!control) continue
+    if (control.type === 'checkbox') control.checked = value === '1'
+    else control.value = value
+  }
+  document.querySelector('main').classList.toggle('bare', address.has('bare'))
+
+  const read = (name) => (controls[name].type === 'checkbox' ? controls[name].checked : controls[name].value)
+
+  function frame(time) {
+    return card.frame({
+      time,
+      player: {
+        active: read('active'),
+        playing: read('playing'),
+        title: read('title'),
+        artist: read('artist'),
+        position: Number(read('position')),
+        duration: Number(read('duration')),
+        commands: read('commands').split(/[\s,]+/).filter(Boolean),
+        library: read('library'),
+      },
+      config: { show_library: read('show_library'), label_color: read('label_color') },
+    })
+  }
+
+  function paint(ops) {
+    const scale = Number(read('height')) / boxHeight
+    const density = devicePixelRatio
+    canvas.width = Math.round(boxWidth * scale * density)
+    canvas.height = Math.round(boxHeight * scale * density)
+    canvas.style.width = `${boxWidth * scale}px`
+    canvas.style.height = `${boxHeight * scale}px`
+    document.body.style.setProperty('--page', address.get('page') === 'none' ? 'transparent' : read('page'))
+    context.setTransform(scale * density, 0, 0, scale * density, 0, 0)
+    ops.forEach(paintOne)
+  }
+
+  function paintOne(op) {
+    context.save()
+    context.globalAlpha *= op.opacity ?? 1
+    if (op.type === 'group') {
+      context.translate(...op.translate)
+      context.translate(...op.origin)
+      context.rotate((op.rotate * Math.PI) / 180)
+      context.scale(op.scale, op.scale)
+      context.translate(-op.origin[0], -op.origin[1])
+      if (op.clip) context.clip(outline('cx' in op.clip ? { type: 'circle', ...op.clip } : { type: 'rect', ...op.clip }))
+      op.ops.forEach(paintOne)
+    } else if (op.type === 'text') {
+      // Arial is a little wider than the kiosk's Roboto: what fits here fits there.
+      context.font = `${op.weight} ${op.size}px Arial, sans-serif`
+      context.textAlign = op.align
+      context.textBaseline = op.baseline
+      context.fillStyle = op.fill
+      context.fillText(op.text, op.x, op.y)
+    } else if (op.type !== 'hit') {
+      const shape = outline(op)
+      if (op.fill) {
+        context.fillStyle = color(op.fill)
+        context.fill(shape)
+      }
+      if (op.stroke) {
+        Object.assign(context, { strokeStyle: color(op.stroke), lineWidth: op.width, lineCap: op.cap, lineJoin: 'round' })
+        context.stroke(shape)
+      }
+    }
+    context.restore()
+  }
+
+  function outline(op) {
+    const path = new Path2D(op.d)
+    if (op.type === 'rect') path.roundRect(op.x, op.y, op.w, op.h, op.r ?? 0)
+    if (op.type === 'circle') path.arc(op.cx, op.cy, op.r, 0, 2 * Math.PI)
+    if (op.type === 'arc') path.arc(op.cx, op.cy, op.r, (op.start * Math.PI) / 180, ((op.start + op.sweep) * Math.PI) / 180)
+    if (op.type === 'line') {
+      path.moveTo(op.x1, op.y1)
+      path.lineTo(op.x2, op.y2)
+    }
+    return path
+  }
+
+  function color(paint) {
+    if (typeof paint === 'string') return paint
+    const { type, colors, stops, x1, y1, x2, y2, cx, cy, r } = paint.gradient
+    const gradient =
+      type === 'radial' ? context.createRadialGradient(cx, cy, 0, cx, cy, r) : context.createLinearGradient(x1, y1, x2, y2)
+    colors.forEach((c, i) => gradient.addColorStop(stops?.[i] ?? i / (colors.length - 1), c))
+    return gradient
+  }
+
+  // What the simulated player does with a tap, and the action for whoever tries the card.
+  canvas.addEventListener('click', ({ offsetX, offsetY }) => {
+    const scale = boxHeight / Number(read('height'))
+    const action = card.tap(offsetX * scale, offsetY * scale)
+    document.querySelector('output').value = action ? JSON.stringify(action) : 'Nothing to touch here.'
+    if (action?.command === 'play' || action?.command === 'pause') controls.playing.checked = action.command === 'play'
+    if (action?.command === 'previous' || action?.command === 'next') controls.position.value = 0
+  })
+
+  if (address.has('at')) {
+    frame(0)
+    paint(frame(Number(address.get('at'))))
+  } else {
+    // The position moves once a second, as on the kiosk.
+    setInterval(() => {
+      if (read('active') && read('playing')) controls.position.value = Number(read('position')) + 1
+    }, 1000)
+    requestAnimationFrame(function next(time) {
+      paint(frame(time))
+      requestAnimationFrame(next)
+    })
+  }
+</script>
+</html>
