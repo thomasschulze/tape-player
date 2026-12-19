@@ -39,7 +39,7 @@
 <script type="module">
   import { createCard } from './card.mjs'
 
-  const card = createCard(await (await fetch('../assets/cards/tape.json')).json())
+  const card = createCard(await (await fetch('../assets/cards/tape-player.json')).json())
   const [boxWidth, boxHeight] = [440, 280]
   const canvas = document.querySelector('canvas')
   const context = canvas.getContext('2d')
