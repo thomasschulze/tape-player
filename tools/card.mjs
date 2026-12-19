@@ -236,6 +236,8 @@ function paint(v, scope) {
   checkKeys(place, keys, `a ${type} gradient`)
   plainNumbers(keys.map((key) => place[key]))
   if (stops && stops.length !== colors.length) throw new Error('a gradient needs a stop for each color')
+  // Flutter throws here, and with it goes the whole drawing.
+  if (!stops && colors.length !== 2) throw new Error('a gradient without stops takes exactly two colors')
   const out = { type, colors: colors.map((color) => String(toColor(evaluate(color, scope)))), ...place }
   if (stops) out.stops = plainNumbers(stops)
   return { gradient: out }
