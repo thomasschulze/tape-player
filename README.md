@@ -31,9 +31,15 @@ high.
 
 ## Installation
 
+### Community Plugins (recommended)
+
+Tape Player is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
+
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=thomasschulze/tape-player)
 
-Or by hand:
+Or search for `Tape Player` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**.
+
+### Manual
 
 1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
 2. Choose **Add plugin**, paste `https://github.com/thomasschulze/tape-player` and choose **Preview**.
@@ -41,7 +47,9 @@ Or by hand:
 
 Then edit a native dashboard, choose **Add card** and pick **Tape** under **Controls**.
 
-To try a ZIP you built yourself, use **Plugin Manager > Developer Tools > Install from ZIP**.
+### As a ZIP (for testing)
+
+Under **Plugin Manager > Developer Tools > Install from ZIP** you can install a ZIP you built yourself.
 
 Needs Kiosk Satellite 2026.12.10 or newer and Android 7.0 (API 24) or newer.
 
