@@ -10,7 +10,7 @@ native dashboards: a cassette that plays along with your music.
 | Part | Behavior |
 | --- | --- |
 | Label | Shows title and artist. Long text gets smaller, then is cut with "…". When nothing plays, the label is blank. A tap on it opens **Now Playing**. |
-| Reels | Turn while music plays and stop where they are on pause. The less tape is on a reel, the faster it turns. |
+| Reels | Turn while music plays and stop where they are on pause. The less tape is on a reel, the faster it turns. They wobble a little, like worn reels do. |
 | Tape | Winds from the left reel to the right one as the track goes on, and winds back on a new track. When the length is unknown, as with a radio station, both reels stay half full. |
 | Buttons | Previous, play or pause, next and the Music Library. A button the player has no use for is dimmed. The Music Library button only shows when the library can open on the kiosk. |
 
