@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "tape-player",
+  "name": "Tape Player",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.10",
+  "description": "A music player card for native dashboards that looks like a cassette. Title and artist are written on the label, the reels turn while music plays and the tape winds from one reel to the other as the track goes on. With buttons for previous, play or pause, next and the Music Library. No code.",
+  "author": "thomasschulze",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "dashboard.card"
+  ],
+  "icon": "icon.png",
+  "settings": [],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "tape",
+        "name": "Tape",
+        "description": "What the kiosk plays, as a cassette with turning reels and buttons.",
+        "icon": "mdi:cassette",
+        "group": "controls",
+        "template": "cards/tape.json",
+        "size": {
+          "columns": 12,
+          "rows": 5
+        },
+        "settings": [
+          {
+            "key": "label_color",
+            "type": "color",
+            "name": "Label color",
+            "default": "#f65d00"
+          },
+          {
+            "key": "show_library",
+            "type": "switch",
+            "name": "Music Library button",
+            "default": true
+          }
+        ]
+      }
+    ]
+  }
+}

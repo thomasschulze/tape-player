@@ -5,10 +5,13 @@ import { describe, test } from 'node:test'
 
 import { createCard } from './card.mjs'
 
-const template = JSON.parse(readFileSync(new URL('../assets/cards/tape.json', import.meta.url), 'utf8'))
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const [cardEntry] = JSON.parse(read('kiosk-satellite-plugin.json')).dashboard.cards
+const templateText = read(`assets/${cardEntry.template}`)
+const template = JSON.parse(templateText)
 
 /** What the settings read as while nobody has changed them. */
-const DEFAULTS = { label_color: '#f65d00', show_library: true }
+const DEFAULTS = Object.fromEntries(cardEntry.settings.map((setting) => [setting.key, setting.default]))
 const TRACK = { active: true, playing: true, title: 'Title', artist: 'Artist', position: 20, duration: 200, commands: [], library: true }
 const IDLE = { active: false, library: true }
 
@@ -31,6 +34,11 @@ function buttons(card) {
   }
   return Object.fromEntries([...found].map(([name, xs]) => [name, (xs[0] + xs.at(-1)) / 2]))
 }
+
+test('the template reads every setting of the manifest and no other', () => {
+  const used = new Set([...templateText.matchAll(/\bconfig\.(\w+)/g)].map(([, key]) => key))
+  assert.deepEqual([...used].sort(), Object.keys(DEFAULTS).sort())
+})
 
 describe('buttons', () => {
   test('a player that does not say what it takes gets every button', () => {

@@ -1,0 +1,44 @@
+name: Release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # Actions are pinned to full commit SHAs: a tag can be moved, and this job publishes what users install.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          if os.environ['GITHUB_REF_TYPE'] != 'tag':
+              raise SystemExit('Run this workflow on a release tag, not a branch.')
+          tag = os.environ['GITHUB_REF_NAME'].removeprefix('v')
+          with open('kiosk-satellite-plugin.json', encoding='utf-8') as manifest:
+              version = json.load(manifest)['version']
+          if tag != version:
+              raise SystemExit(f'Tag v{tag} does not match the manifest version {version}: bump the manifest or retag.')
+          PY
+          gh release view "$GITHUB_REF_NAME"
+      - name: Test
+        run: node --test
+      - name: Build
+        run: python3 tools/build.py
+      - name: Attach plugin assets to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            dist/*.zip \
+            dist/*.zip.sha256 \
+            dist/kiosk-satellite-plugin.json --clobber
