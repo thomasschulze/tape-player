@@ -3,14 +3,14 @@
 A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that brings a music player card for its
 native dashboards: a cassette that plays along with your music.
 
-![A cassette with title and artist on its label, two reels and four buttons](docs/tape.png)
+![A cassette with title and artist on its label, two turning reels and four buttons](docs/tape.gif)
 
 ## What the card does
 
 | Part | Behavior |
 | --- | --- |
 | Label | Shows title and artist. Long text gets smaller, then is cut with "…". When nothing plays, the label is blank. A tap on it opens **Now Playing**. |
-| Reels | Turn while music plays and stop where they are on pause. The less tape is on a reel, the faster it turns. |
+| Reels | Turn while music plays and stop where they are on pause. The less tape is on a reel, the faster it turns. They wobble a little, like worn reels do. |
 | Tape | Winds from the left reel to the right one as the track goes on, and winds back on a new track. When the length is unknown, as with a radio station, both reels stay half full. |
 | Buttons | Previous, play or pause, next and the Music Library. A button the player has no use for is dimmed. The Music Library button only shows when the library can open on the kiosk. |
 
@@ -73,11 +73,11 @@ To see the card without a kiosk, run `python3 -m http.server` in this folder and
 | File | Job |
 | --- | --- |
 | `assets/cards/tape.json` | The card: its look and everything it does |
-| `tools/card.mjs` | Works out what Kiosk Satellite draws for the card ([why](docs/adr/0001-rebuild-the-kiosk-renderer-in-javascript.md)) |
+| `tools/card.mjs` | Works out what Kiosk Satellite draws for the card |
 | `tools/preview.html` | Paints that in a browser |
 | `tools/card.test.mjs`, `tools/tape.test.mjs` | Tests of the two |
 
-[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape.png` are pictures of the
+[GLOSSARY.md](GLOSSARY.md) says what the parts are called. `assets/icon.png` and `docs/tape.gif` are pictures of the
 preview.
 
 ## License

@@ -187,6 +187,21 @@ describe('the reels', () => {
     for (const degrees of turned(frame, 100, 0, 500)) assert.ok(degrees < -30 && degrees > -180)
   })
 
+  test('wobble: they turn off their middle and unevenly, but stay behind the rim', () => {
+    const { frame } = tape()
+    const frames = Array.from({ length: 49 }, (_, i) => frame({ position: 100 }, { time: i * 50 }))
+    for (const reel of [SUPPLY, TAKE_UP]) {
+      const { ops } = frames[0].find((op) => op.type === 'group' && op.origin[0] === reel)
+      const ring = ops.find((op) => op.type === 'circle')
+      const off = Math.abs(ring.cx - reel)
+      assert.ok(off >= 1.5, `${off} off the middle`)
+      // The rim around the opening is drawn over the reel, 29 from its middle and 1.6 wide.
+      assert.ok(off + ring.r + ring.width / 2 <= 29.8)
+      const steps = frames.slice(1).map((ops, i) => (((angle(frames[i], reel) - angle(ops, reel)) % 360) + 360) % 360)
+      assert.ok(Math.max(...steps) > 1.2 * Math.min(...steps))
+    }
+  })
+
   test('hold their angle on pause and go on from there', () => {
     const { frame } = tape()
     frame({}, { time: 0 })
@@ -200,7 +215,15 @@ describe('the reels', () => {
   })
 
   test('turn faster the less tape is on them', () => {
-    const speeds = (position) => turned(tape().frame, position, 0, 100).map(Math.abs)
+    // Summed over 30 seconds, because the wobble makes a single moment faster or slower.
+    const speeds = (position) => {
+      const { frame } = tape()
+      const total = [0, 0]
+      for (let time = 0; time < 30000; time += 100) {
+        turned(frame, position, time, 100).forEach((degrees, i) => (total[i] += ((-degrees % 360) + 360) % 360))
+      }
+      return total.map((degrees) => degrees / 300)
+    }
     const [supplyStart, takeUpStart] = speeds(10)
     const [supplyMiddle, takeUpMiddle] = speeds(100)
     const [supplyEnd, takeUpEnd] = speeds(190)
